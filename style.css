@@ -17,7 +17,6 @@
 
 html {
     scroll-behavior: smooth;
-    overflow-x: hidden;
 }
 
 body {
@@ -26,6 +25,7 @@ body {
     color: var(--text-color);
     line-height: 1.6;
     overflow-x: hidden;
+    overflow-x: clip;
 }
 
 h1, h2, h3 { font-family: 'Montserrat', sans-serif; }
@@ -81,12 +81,13 @@ header.scrolled { box-shadow: 0 4px 18px rgba(0,0,0,0.08); }
 
 header.scrolled .header-inner { padding: 2px 0; }
 
+/* ЛОГОТИП: СДВИНУТ ЛЕВЕЕ И УВЕЛИЧЕН */
 .logo {
     display: inline-flex;
     align-items: center;
     text-decoration: none;
     flex-shrink: 0;
-    margin-left: -10px;
+    margin-left: -20px;
     transition: transform 0.25s ease;
 }
 
@@ -94,14 +95,14 @@ header.scrolled .header-inner { padding: 2px 0; }
 
 .logo-img {
     display: block;
-    height: 78px;
+    height: 92px;
     width: auto;
-    max-width: 150px;
+    max-width: 180px;
     object-fit: contain;
     transition: height 0.3s ease;
 }
 
-header.scrolled .logo-img { height: 54px; }
+header.scrolled .logo-img { height: 64px; }
 
 nav {
     display: flex;
@@ -530,7 +531,13 @@ nav a:hover, nav a.active {
 .js .reveal.reveal-left { translate: -80px 0; }
 .js .reveal.reveal-right { translate: 80px 0; }
 .js .reveal.reveal-scale { translate: 0 40px; scale: 0.9; }
-.js .reveal.is-visible { opacity: 1; translate: 0 0; scale: 1; filter: blur(0); }
+
+.js .reveal.is-visible {
+    opacity: 1 !important;
+    translate: 0 0 !important;
+    scale: 1 !important;
+    filter: blur(0) !important;
+}
 
 .js .reveal-stagger > .reveal:nth-child(1) { transition-delay: 0.08s, 0.08s, 0.08s, 0.08s, 0s, 0s; }
 .js .reveal-stagger > .reveal:nth-child(2) { transition-delay: 0.16s, 0.16s, 0.16s, 0.16s, 0s, 0s; }
@@ -630,6 +637,7 @@ nav a:hover, nav a.active {
     justify-content: space-between;
     transform-style: preserve-3d;
     will-change: transform;
+    min-width: 0;
 }
 
 .product-card:hover { box-shadow: 0 14px 35px rgba(0,0,0,0.10); }
@@ -681,9 +689,7 @@ nav a:hover, nav a.active {
 .btn-buy:hover::after,
 .btn-submit:hover::after { left: 140%; }
 
-/* ================= РАЗМЕРЫ И ОТЗЫВЫ =================
-   ВАЖНО: раньше padding: 80px 0 перезаписывал боковые отступы контейнера,
-   из-за чего картинки прилипали/выходили за поля. Теперь боковые отступы заданы явно. */
+/* ================= РАЗМЕРЫ И ОТЗЫВЫ ================= */
 .size-charts, .reviews {
     padding: 80px 20px;
     text-align: center;
@@ -713,6 +719,7 @@ nav a:hover, nav a.active {
     border: 1px solid #F6EEF1;
     transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
     overflow: hidden;
+    min-width: 0;
 }
 
 .review-card:hover {
@@ -780,13 +787,13 @@ nav a:hover, nav a.active {
 .review-text { font-size: 15px; color: #555; margin-bottom: 14px; position: relative; z-index: 1; }
 .review-date { font-size: 12px; color: #aaa; display: block; }
 
-/* Картинки-благодарности внизу отзывов */
 .review-thanks {
     display: flex;
     justify-content: center;
     gap: 30px;
     flex-wrap: wrap;
     margin-top: 10px;
+    width: 100%;
 }
 
 .review-thanks img {
@@ -873,6 +880,7 @@ nav a:hover, nav a.active {
     position: relative;
     display: flex;
     align-items: center;
+    width: 100%;
 }
 
 .input-box i {
@@ -887,6 +895,7 @@ nav a:hover, nav a.active {
 .input-box input,
 .input-box textarea {
     width: 100%;
+    max-width: 100%;
     padding: 16px 18px 16px 48px;
     border: 2px solid #F1E9EC;
     border-radius: 16px;
@@ -1059,8 +1068,8 @@ nav a:hover, nav a.active {
         padding: 6px 0;
     }
     .logo { margin-left: 0; align-self: center; }
-    .logo-img { height: 52px; max-width: 110px; }
-    header.scrolled .logo-img { height: 42px; }
+    .logo-img { height: 56px; max-width: 120px; }
+    header.scrolled .logo-img { height: 46px; }
 
     nav {
         margin-left: 0;
@@ -1096,7 +1105,7 @@ nav a:hover, nav a.active {
     .slide-content p { font-size: 12.5px; margin-bottom: 10px; line-height: 1.45; }
     .btn-primary { padding: 9px 16px; font-size: 13px; }
 
-    /* Стрелки-полосы: тоньше, без тяжёлого blur */
+    /* Стрелки-полосы без тяжёлого blur */
     .slider-btn { width: 40px; font-size: 15px; }
     .slider-btn::before {
         backdrop-filter: none;
@@ -1116,13 +1125,18 @@ nav a:hover, nav a.active {
     .deco-shape { filter: blur(22px); opacity: 0.55; }
     .floaty { font-size: calc(var(--fs, 30px) * 0.78); opacity: 0.65; }
 
-    /* Reveal чуть спокойнее, чтобы не дёргалось */
-    .js .reveal { translate: 0 46px; scale: 0.96; filter: blur(3px); }
-    .js .reveal.reveal-left { translate: -30px 0; }
-    .js .reveal.reveal-right { translate: 30px 0; }
-    .js .reveal.reveal-scale { translate: 0 24px; scale: 0.94; }
+    /* Reveal на мобильном: мягче, и НЕ конфликтует с .is-visible */
+    .js .reveal:not(.is-visible) {
+        translate: 0 38px;
+        scale: 0.97;
+        filter: blur(2.5px);
+    }
+    .js .reveal.reveal-left:not(.is-visible) { translate: -24px 0; }
+    .js .reveal.reveal-right:not(.is-visible) { translate: 24px 0; }
+    .js .reveal.reveal-scale:not(.is-visible) { translate: 0 20px; scale: 0.95; }
+    .js .reveal.is-visible { translate: 0 0 !important; scale: 1 !important; filter: blur(0) !important; }
 
-    /* Секции компактнее */
+    /* Преимущества */
     .features { padding: 40px 0; }
     .features-grid { grid-template-columns: 1fr; gap: 14px; }
     .feature-item { padding: 18px 12px; border-radius: 18px; }
@@ -1130,6 +1144,7 @@ nav a:hover, nav a.active {
     .feature-item h3 { font-size: 16px; margin-bottom: 6px; }
     .feature-item p { font-size: 13px; }
 
+    /* Категории */
     .categories { padding: 40px 0; }
     .categories h2 { font-size: 21px; margin-bottom: 16px; }
     .grid-container { grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -1137,6 +1152,7 @@ nav a:hover, nav a.active {
     .cat-icon { width: 46px; height: 46px; margin-bottom: 8px; border-radius: 14px; padding: 8px; }
     .category-card h3 { font-size: 12.5px; }
 
+    /* Товары: 2 колонки */
     .products { padding: 40px 0; }
     .products h2 { font-size: 21px; margin-bottom: 16px; }
     .product-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
@@ -1146,7 +1162,7 @@ nav a:hover, nav a.active {
     .product-card p { font-size: 12px; margin-bottom: 10px; line-height: 1.45; }
     .btn-buy { padding: 9px 12px; font-size: 13.5px; border-radius: 14px; }
 
-    /* Размеры и отзывы: боковые отступы сохранены */
+    /* Размеры и отзывы: сохраняем боковые отступы */
     .size-charts, .reviews { padding: 48px 14px; }
     .size-charts h2, .reviews h2 { font-size: 21px; }
     .size-charts p, .reviews p { font-size: 13.5px; margin-bottom: 24px; }
@@ -1169,6 +1185,7 @@ nav a:hover, nav a.active {
         align-items: center;
         gap: 14px;
         margin-top: 4px;
+        width: 100%;
     }
     .review-thanks img {
         max-width: 100%;
@@ -1176,15 +1193,25 @@ nav a:hover, nav a.active {
         border-radius: 16px;
     }
 
-    /* Форма */
-    .order-section { padding: 50px 0; }
-    .order-container { gap: 18px; flex-direction: column; }
+    /* Форма заказа: строго по центру, без сдвигов */
+    .order-section { padding: 44px 0; }
+    .order-container {
+        gap: 16px;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
     .order-form-wrapper,
     .contact-messengers {
+        flex: none;
         min-width: 0;
         width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
         padding: 20px 16px;
         border-radius: 20px;
+        translate: 0 0 !important;
+        scale: 1 !important;
     }
     .form-header { margin-bottom: 18px; }
     .form-badge { font-size: 12px; padding: 6px 12px; margin-bottom: 10px; }
@@ -1195,8 +1222,13 @@ nav a:hover, nav a.active {
     .form-group { margin-bottom: 14px; }
     .form-group label { font-size: 13px; margin-bottom: 6px; }
     .input-box i { left: 14px; font-size: 14px; }
+    /* 16px — чтобы iOS/Android не зумили страницу при тапе */
     .input-box input,
-    .input-box textarea { padding: 13px 14px 13px 40px; font-size: 14.5px; border-radius: 12px; }
+    .input-box textarea {
+        padding: 13px 14px 13px 40px;
+        font-size: 16px;
+        border-radius: 12px;
+    }
     .textarea-box i { top: 15px; }
     .input-box textarea { min-height: 84px; }
     .btn-submit { padding: 14px 20px; font-size: 16px; margin-top: 4px; border-radius: 24px; }
@@ -1246,8 +1278,8 @@ nav a:hover, nav a.active {
 @media (max-width: 480px) {
     .container { padding: 0 10px; }
 
-    .logo-img { height: 46px; max-width: 96px; }
-    header.scrolled .logo-img { height: 38px; }
+    .logo-img { height: 50px; max-width: 108px; }
+    header.scrolled .logo-img { height: 40px; }
     nav { gap: 6px 10px; }
     nav a { font-size: 12.5px; }
 
@@ -1294,7 +1326,7 @@ nav a:hover, nav a.active {
     .review-text { font-size: 12.5px; }
 
     .input-box input,
-    .input-box textarea { padding: 12px 12px 12px 36px; font-size: 14px; }
+    .input-box textarea { padding: 12px 12px 12px 36px; font-size: 16px; }
     .input-box i { left: 12px; font-size: 13px; }
     .btn-submit { font-size: 15px; padding: 13px 16px; }
     .btn-messenger { font-size: 14px; padding: 12px 10px; }
