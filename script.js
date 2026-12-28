@@ -1,5 +1,6 @@
 // --- ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ---
 let vh = window.innerHeight;
+let isMobile = window.innerWidth <= 768;
 let targetScrollY = 0;
 let smoothScrollY = 0;
 let frameCount = 0;
@@ -110,7 +111,7 @@ if (sliderContainer) {
 }
 showSlides(slideIndex);
 
-// --- ВОЗДУШНЫЕ ШАРИКИ ---
+// --- ВОЗДУШНЫЕ ШАРИКИ (адаптив: на мобильных меньше и легче) ---
 function createBalloons() {
     const palettes = [
         { main: '#ff9ec4', light: '#ffe4f0', dark: '#c94f82', glow: 'rgba(255, 110, 175, 0.72)' },
@@ -121,6 +122,8 @@ function createBalloons() {
         { main: '#ffb199', light: '#fff0eb', dark: '#cc6a51', glow: 'rgba(255, 145, 115, 0.70)' }
     ];
 
+    const mobileNow = window.innerWidth <= 768;
+
     document.querySelectorAll('.slide').forEach(slide => {
         if (slide.querySelector('.balloons-layer')) return;
         const layer = document.createElement('div');
@@ -128,7 +131,10 @@ function createBalloons() {
         const rect = slide.getBoundingClientRect();
         const width = rect.width || window.innerWidth || 1200;
         const height = rect.height || 520;
-        const count = 6;
+
+        // На мобильных меньше шариков, чтобы не тормозило
+        const count = mobileNow ? 4 : 6;
+        const sizeFactor = mobileNow ? 0.82 : 1;
         const shuffledPalettes = [...palettes].sort(() => Math.random() - 0.5);
 
         for (let i = 0; i < count; i++) {
@@ -136,11 +142,11 @@ function createBalloons() {
             wrap.className = 'balloon-wrap';
             const palette = shuffledPalettes[i % shuffledPalettes.length];
             const isFar = i % 2 === 0;
-            const baseSize = isFar ? Math.floor(Math.random() * 24) + 38 : Math.floor(Math.random() * 34) + 64;
+            const baseSize = Math.round((isFar ? Math.floor(Math.random() * 24) + 38 : Math.floor(Math.random() * 34) + 64) * sizeFactor);
             wrap.style.width = baseSize + 'px';
             wrap.style.height = Math.round(baseSize * 1.16) + 'px';
             wrap.style.opacity = isFar ? '0.78' : '0.96';
-            if (isFar) wrap.style.filter = 'blur(0.5px)';
+            if (isFar) wrap.style.filter = mobileNow ? 'blur(0.3px)' : 'blur(0.5px)';
 
             const startX = Math.random() * (width + 80) - 80;
             const startY = Math.random() * (height * 0.72) + 20;
@@ -210,7 +216,7 @@ function createBalloons() {
     });
 }
 
-// --- SCROLL REVEAL (ОБРАТИМЫЙ, С ПОВТОРНЫМ ПОЯВЛЕНИЕМ) ---
+// --- SCROLL REVEAL (ОБРАТИМЫЙ) ---
 function showReveal(el) {
     if (el.classList.contains('is-visible')) return;
     el.classList.remove('no-reveal-transition');
@@ -273,6 +279,7 @@ function revealVisibleNow() {
 // --- ИЗМЕРЕНИЕ ПОЗИЦИЙ ДЛЯ ПАРАЛЛАКСА ---
 function measure() {
     vh = window.innerHeight || document.documentElement.clientHeight;
+    isMobile = window.innerWidth <= 768;
 
     parallaxItems = Array.from(document.querySelectorAll('[data-speed]')).map(el => {
         const section = el.closest('section') || el.parentElement;
@@ -317,54 +324,63 @@ function measure() {
 
 window.addEventListener('resize', () => {
     vh = window.innerHeight || document.documentElement.clientHeight;
+    isMobile = window.innerWidth <= 768;
     measure();
 });
 
-// --- ПЛАВНЫЙ ПАРАЛЛАКС (РАБОТАЕТ В ОБЕ СТОРОНЫ) ---
+// --- ПЛАВНЫЙ ПАРАЛЛАКС (на мобильных слабее) ---
 function updateParallax(sy) {
     if (reducedMotion) return;
 
     const centerViewport = sy + vh / 2;
+    const mobileFactor = isMobile ? 0.45 : 1;
 
     parallaxItems.forEach(item => {
         const centerSection = item.sectionTop + item.sectionHeight / 2;
         const diff = centerSection - centerViewport;
-        const offset = diff * item.speed * 1.8;
-        const rotate = diff * item.speed * 0.1;
+        const offset = diff * item.speed * 1.8 * mobileFactor;
+        const rotate = diff * item.speed * 0.1 * mobileFactor;
         item.el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) rotate(${rotate.toFixed(2)}deg)`;
     });
 
-    floatyItems.forEach(item => {
-        const centerSection = item.sectionTop + item.sectionHeight / 2;
-        const diff = centerSection - centerViewport;
-        const shift = Math.max(-55, Math.min(55, diff * 0.12));
-        item.el.style.translate = `0 ${shift.toFixed(1)}px`;
-    });
+    // На мобильных парящие звёздочки не двигаем скроллом — меньше дёрганья
+    if (!isMobile) {
+        floatyItems.forEach(item => {
+            const centerSection = item.sectionTop + item.sectionHeight / 2;
+            const diff = centerSection - centerViewport;
+            const shift = Math.max(-55, Math.min(55, diff * 0.12));
+            item.el.style.translate = `0 ${shift.toFixed(1)}px`;
+        });
+    }
 
     if (heroParallax.hero) {
         const heroCenter = heroParallax.heroTop + heroParallax.heroHeight / 2;
         const diff = heroCenter - centerViewport;
-        const imgOffset = diff * 0.16;
-        const contentOffset = diff * 0.08;
+        const imgOffset = diff * (isMobile ? 0.07 : 0.16);
+        const contentOffset = diff * (isMobile ? 0 : 0.08);
 
         heroParallax.imgs.forEach(img => {
             img.style.transform = `translate3d(0, ${imgOffset.toFixed(1)}px, 0)`;
         });
-        heroParallax.contents.forEach(c => {
-            c.style.transform = `translate3d(0, ${contentOffset.toFixed(1)}px, 0)`;
-        });
+        if (!isMobile) {
+            heroParallax.contents.forEach(c => {
+                c.style.transform = `translate3d(0, ${contentOffset.toFixed(1)}px, 0)`;
+            });
+        }
     }
 
-    productParallaxItems.forEach(item => {
-        const centerImg = item.top + item.height / 2;
-        const diff = centerImg - centerViewport;
-        if (Math.abs(diff) < vh + 300) {
-            const offset = Math.max(-12, Math.min(12, diff * 0.04));
-            item.img.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
-        } else {
-            item.img.style.transform = '';
-        }
-    });
+    if (!isMobile) {
+        productParallaxItems.forEach(item => {
+            const centerImg = item.top + item.height / 2;
+            const diff = centerImg - centerViewport;
+            if (Math.abs(diff) < vh + 300) {
+                const offset = Math.max(-12, Math.min(12, diff * 0.04));
+                item.img.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+            } else {
+                item.img.style.transform = '';
+            }
+        });
+    }
 }
 
 // --- ПРОГРЕСС, ШАПКА, ПЛАВАЮЩАЯ КНОПКА ---
@@ -404,7 +420,7 @@ function rafLoop() {
     updateScrollUI(targetScrollY);
     updateParallax(smoothScrollY);
 
-    if (frameCount % 10 === 0) revealVisibleNow();
+    if (frameCount % (isMobile ? 16 : 10) === 0) revealVisibleNow();
     frameCount++;
 
     requestAnimationFrame(rafLoop);
