@@ -132,7 +132,6 @@ function createBalloons() {
         const width = rect.width || window.innerWidth || 1200;
         const height = rect.height || 520;
 
-        // На мобильных меньше шариков, чтобы не тормозило
         const count = mobileNow ? 4 : 6;
         const sizeFactor = mobileNow ? 0.82 : 1;
         const shuffledPalettes = [...palettes].sort(() => Math.random() - 0.5);
@@ -343,7 +342,6 @@ function updateParallax(sy) {
         item.el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) rotate(${rotate.toFixed(2)}deg)`;
     });
 
-    // На мобильных парящие звёздочки не двигаем скроллом — меньше дёрганья
     if (!isMobile) {
         floatyItems.forEach(item => {
             const centerSection = item.sectionTop + item.sectionHeight / 2;
